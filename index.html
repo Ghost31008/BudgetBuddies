@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f5ef" />
+  <title>Ride & Save — build your e-bike</title>
+  <style>
+    :root {
+      --ink: #07101f;
+      --muted: #687795;
+      --cream: #edf3fc;
+      --paper: #ffffff;
+      --line: #dbe4f3;
+      --mint: #79b6ff;
+      --mint-deep: #2563eb;
+      --coral: #ff6b75;
+      --sun: #a6d9ff;
+      --lavender: #c5d5ff;
+      --shadow: 0 22px 60px rgba(36, 47, 42, .09);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(145deg, #edf3fc 0%, #f8fbff 52%, #e6efff 100%); font-family: "Trebuchet MS", "Segoe UI", sans-serif; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; overflow: hidden; position: relative; }
+    .app::before, .app::after { content: ""; position: fixed; z-index: -1; width: 34rem; height: 34rem; border-radius: 50%; filter: blur(2px); opacity: .35; }
+    .app::before { top: -16rem; right: -12rem; background: linear-gradient(135deg, #74b5ff, #4466f2); }
+    .app::after { bottom: -19rem; left: -14rem; background: linear-gradient(135deg, #c5d5ff, #79b6ff); }
+    .shell { max-width: 1220px; margin: 0 auto; padding: 28px 28px 54px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 28px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 900; letter-spacing: -.04em; font-size: 1.24rem; }
+    .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #07101f, #1d4ed8); color: #bfe1ff; font-size: .72rem; letter-spacing: .03em; font-weight: 900; box-shadow: 0 8px 22px rgba(37,99,235,.25); }
+    .header-pill { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.65); border: 1px solid rgba(219,228,243,.95); border-radius: 999px; padding: 9px 14px; color: var(--muted); font-size: .82rem; font-weight: 800; }
+    .dot { width: 8px; height: 8px; background: var(--mint-deep); border-radius: 99px; box-shadow: 0 0 0 4px rgba(42,141,105,.12); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: clamp(2.4rem, 4.5vw, 4.6rem); line-height: .96; letter-spacing: -.075em; max-width: 650px; margin-bottom: 18px; }
+    h1 em { color: var(--mint-deep); font-style: normal; }
+    h2 { font-size: 1.4rem; letter-spacing: -.05em; margin-bottom: 8px; }
+    h3 { font-size: .96rem; margin-bottom: 4px; }
+    .lede { color: var(--muted); max-width: 580px; line-height: 1.6; font-size: 1rem; }
+    .setup-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 26px; align-items: stretch; }
+    .card { background: rgba(255,253,248,.9); border: 1px solid rgba(230,229,221,.95); border-radius: 28px; box-shadow: var(--shadow); }
+    .intro { padding: 44px 44px 38px; min-height: 620px; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(145deg, #050b16 0%, #0a1832 52%, #123d8e 100%); color: #f7fbff; border: none; position: relative; overflow: hidden; }
+    .intro::after { content: ""; position: absolute; width: 400px; height: 400px; right: -160px; bottom: -185px; border: 2px solid rgba(122,190,255,.35); border-radius: 50%; box-shadow: 0 0 0 35px rgba(82,142,255,.10), 0 0 0 70px rgba(82,142,255,.07); animation: radar 7s ease-in-out infinite; }
+    .intro .eyebrow { color: var(--mint); }
+    .eyebrow { text-transform: uppercase; letter-spacing: .16em; font-size: .71rem; font-weight: 900; color: var(--mint-deep); margin-bottom: 18px; }
+    .intro .lede { color: rgba(247,245,239,.72); }
+    .intro-copy { position: relative; z-index: 1; }
+    .sparkles { font-size: 1.2rem; letter-spacing: .18em; margin: 0 0 26px; color: #a9d4ff; }
+    .mini-bike { position: relative; z-index: 1; width: 100%; max-width: 440px; align-self: center; margin: 20px auto 0; }
+    .mini-bike img { width: 100%; height: 235px; object-fit: cover; object-position: center 54%; display: block; border-radius: 18px; opacity: .96; filter: saturate(.88) contrast(1.04); box-shadow: 0 18px 34px rgba(0,0,0,.22); }
+    .photo-card { position: relative; }
+    .photo-card::after { content: ""; position: absolute; inset: 0; border-radius: 18px; background: linear-gradient(180deg, transparent 46%, rgba(2,8,18,.75)); pointer-events: none; }
+    .photo-caption { position: absolute; z-index: 2; left: 15px; bottom: 13px; color: #fff; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 900; }
+    .setup-card { padding: 30px; }
+    .step { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .step-label { display: flex; gap: 8px; align-items: center; font-size: .74rem; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); font-weight: 900; }
+    .step-count { background: var(--mint); color: var(--ink); border-radius: 99px; padding: 7px 11px; font-size: .72rem; font-weight: 900; }
+    .field-label { display: block; font-size: .78rem; font-weight: 900; color: var(--muted); margin: 18px 0 7px; }
+    input { width: 100%; border: 1.5px solid var(--line); border-radius: 13px; padding: 13px 14px; background: #fffefa; color: var(--ink); outline: none; transition: border .2s, box-shadow .2s; }
+    input:focus { border-color: var(--mint-deep); box-shadow: 0 0 0 4px rgba(42,141,105,.12); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .component-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px; }
+    .component { display: flex; align-items: center; gap: 9px; padding: 11px; background: #fffefa; border: 1.5px solid var(--line); border-radius: 14px; transition: .2s ease; }
+    .component:hover { transform: translateY(-2px); border-color: var(--mint-deep); }
+    .component input { width: 17px; height: 17px; accent-color: var(--mint-deep); padding: 0; }
+    .component-images { display: flex; align-items: center; gap: 2px; flex: none; width: 38px; height: 32px; }
+    .component-images img { width: 18px; height: 30px; object-fit: contain; border-radius: 6px; background: #f4f7fc; }
+    .component-copy { min-width: 0; }
+    .component-name { display: block; font-weight: 900; font-size: .8rem; }
+    .component-price { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; }
+    .button { border: 0; border-radius: 14px; padding: 14px 18px; font-weight: 900; transition: transform .2s, box-shadow .2s, background .2s; }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { width: 100%; margin-top: 23px; color: #fff; background: linear-gradient(135deg, #78bcff 0%, #2563eb 52%, #4338ca 100%); box-shadow: 0 10px 26px rgba(37,99,235,.27); background-size: 160% 160%; animation: gradientShift 6s ease infinite; }
+    .button-primary:hover { background-position: 100% 0; }
+    .button-secondary { color: var(--ink); background: #f0efe8; }
+    .button-coral { background: var(--coral); color: #fff; }
+    .helper { color: var(--muted); font-size: .75rem; line-height: 1.5; margin: 9px 0 0; }
+    .dashboard { display: none; }
+    .dashboard.visible { display: block; }
+    .dash-top { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 24px; }
+    .dash-top h1 { font-size: clamp(2.4rem, 5vw, 4.6rem); margin-bottom: 8px; }
+    .dash-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-bottom: 16px; }
+    .stat { padding: 19px; border-radius: 20px; background: rgba(255,253,248,.88); border: 1px solid var(--line); }
+    .stat:nth-child(1) { color: #fff; background: linear-gradient(135deg, #1e40af, #2563eb 58%, #4ea0ff); }
+    .stat:nth-child(2) { background: linear-gradient(135deg, #bce6ff, #88c5ff); }
+    .stat:nth-child(3) { background: linear-gradient(135deg, #c9d7ff, #a7baff); }
+    .stat:nth-child(4) { background: var(--paper); }
+    .stat-label { text-transform: uppercase; letter-spacing: .12em; color: rgba(23,34,31,.64); font-size: .65rem; font-weight: 900; }
+    .stat-value { margin-top: 8px; font-size: 1.65rem; font-weight: 900; letter-spacing: -.07em; }
+    .stat-note { color: rgba(23,34,31,.62); font-size: .72rem; margin-top: 4px; }
+    .main-grid { display: grid; grid-template-columns: 1.12fr .88fr; gap: 16px; align-items: start; }
+    .bike-card { padding: 26px 28px 22px; min-height: 440px; background: var(--paper); overflow: hidden; position: relative; }
+    .bike-card::after { content: ""; position: absolute; width: 250px; height: 250px; right: -90px; bottom: -100px; border-radius: 50%; background: var(--mint); opacity: .23; }
+    .card-heading { display: flex; justify-content: space-between; gap: 16px; align-items: start; position: relative; z-index: 1; }
+    .card-heading p { color: var(--muted); margin-bottom: 0; font-size: .84rem; }
+    .badge { padding: 8px 11px; background: #f1efe7; border-radius: 99px; color: var(--muted); font-size: .7rem; font-weight: 900; white-space: nowrap; }
+    .bike-stage { position: relative; z-index: 1; height: 286px; display: grid; place-items: center; }
+    .bike-progress-image { width: min(100%, 560px); height: 280px; position: relative; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 16px 34px rgba(7,16,31,.09); animation: bikeFloat 5s ease-in-out infinite; }
+    .wheelie-scene { position: absolute; inset: 0; }
+    .bike-progress-image .bike-base, .bike-progress-image .bike-part img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 54%; }
+    .bike-progress-image .bike-base { filter: grayscale(var(--bike-gray, 1)) saturate(var(--bike-saturation, .28)) contrast(1.02); opacity: var(--bike-opacity, .42); transition: filter .7s ease, opacity .7s ease; }
+    .bike-part { position: absolute; inset: 0; opacity: .08; mix-blend-mode: multiply; transition: opacity .55s ease, filter .55s ease, transform .55s ease; transform-origin: center; pointer-events: none; }
+    .bike-part.active { opacity: 1; filter: drop-shadow(0 0 10px rgba(37,99,235,.2)); }
+    .bike-progress-image:not(.rusted) .bike-part, .bike-progress-image:not(.rusted) .bike-part.active { opacity: 0 !important; }
+    .bike-progress-image.complete .bike-base { filter: none; opacity: 1; }
+    .bike-progress-image.complete .bike-part { opacity: 0; }
+    .component-overlays { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+    .component-part-overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 54%; opacity: 0; filter: drop-shadow(0 0 7px rgba(37,99,235,.16)); transition: opacity .6s ease, filter .6s ease; }
+    .component-part-overlay.unlocked { opacity: 1; }
+    .bike-progress-image.complete .component-part-overlay, .bike-progress-image.rusted .component-overlays { opacity: 0; visibility: hidden; }
+    .bike-progress-image.complete { animation: none; }
+    .bike-progress-image.complete .wheelie-scene { animation: wheelieScene 2.4s cubic-bezier(.45,.05,.55,.95) both; transform-origin: 78% 75%; will-change: transform; }
+    .bike-progress-image.rusted { background: #e7e1d8; }
+    .bike-progress-image.rusted .bike-base { filter: grayscale(.25) saturate(.55) contrast(1.08); opacity: .88; animation: rustFade 1.6s ease-out .2s both; mix-blend-mode: multiply; }
+    .bike-progress-image.rusted .wheelie-scene { animation: none; transform: rotate(2deg) translateY(8px); }
+    .rust-texture { display: none; }
+    .bike-progress-image.rusted .bike-part { opacity: .68 !important; background: url('assets/rust-texture.jpg') center / cover; mix-blend-mode: multiply; filter: saturate(1.2) contrast(1.08); }
+    .bike-progress-image.rusted .bike-part img { opacity: .12; filter: grayscale(1) contrast(1.08); mix-blend-mode: multiply; }
+    .bike-progress-image.rust-disappeared .rust-texture { opacity: 0; visibility: hidden; }
+    .bike-progress-image.rust-disappeared .bike-base { opacity: 0 !important; visibility: hidden; }
+    .bike-progress-image.rust-disappeared .shatter-layer { opacity: 0; visibility: hidden; }
+    .bike-progress-image.rust-disappeared .wheelie-scene { opacity: 0 !important; visibility: hidden !important; }
+    .blank-bike-image { position: absolute; inset: 0; z-index: 9; width: 100%; height: 100%; opacity: 0; visibility: hidden; object-fit: cover; }
+    .bike-progress-image.rust-disappeared .blank-bike-image { opacity: 1; visibility: visible; }
+    .bike-progress-image.rusted, .bike-progress-image.rust-disappeared { background: #fff !important; }
+    .bike-progress-image.rusted .wheelie-scene { opacity: 1 !important; visibility: visible !important; }
+    .bike-progress-image.rusted .shatter-layer { opacity: 1 !important; visibility: visible !important; }
+    .bike-progress-image.rusted::before, .bike-progress-image.rusted::after { display: none; }
+    .bike-progress-image.rusted::before { content: "RUSTED / INACTIVE"; position: absolute; z-index: 7; top: 16px; right: 16px; padding: 7px 10px; border-radius: 999px; background: rgba(104,58,28,.88); color: #fff; font-size: .64rem; letter-spacing: .1em; font-weight: 900; }
+    .bike-progress-image.rusted::after { content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none; background: radial-gradient(circle at 35% 66%, rgba(112,53,20,.45) 0 5%, transparent 14%), radial-gradient(circle at 66% 64%, rgba(87,38,14,.42) 0 6%, transparent 16%), linear-gradient(125deg, transparent 46%, rgba(48,28,18,.38) 47%, transparent 49%); mix-blend-mode: multiply; }
+    .shatter-layer { position: absolute; inset: 0; z-index: 8; opacity: 0; pointer-events: none; }
+    .shatter-piece { position: absolute; inset: 0; opacity: 0; filter: grayscale(.25) sepia(.72) saturate(1.8) contrast(.85); }
+    .shatter-piece img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 54%; }
+    .shatter-piece.p1 { clip-path: polygon(0 0, 34% 0, 30% 32%, 0 36%); }
+    .shatter-piece.p2 { clip-path: polygon(34% 0, 68% 0, 63% 36%, 30% 32%); }
+    .shatter-piece.p3 { clip-path: polygon(68% 0, 100% 0, 100% 38%, 63% 36%); }
+    .shatter-piece.p4 { clip-path: polygon(0 36%, 30% 32%, 34% 67%, 0 70%); }
+    .shatter-piece.p5 { clip-path: polygon(30% 32%, 63% 36%, 60% 70%, 34% 67%); }
+    .shatter-piece.p6 { clip-path: polygon(63% 36%, 100% 38%, 100% 71%, 60% 70%); }
+    .shatter-piece.p7 { clip-path: polygon(0 70%, 34% 67%, 37% 100%, 0 100%); }
+    .shatter-piece.p8 { clip-path: polygon(34% 67%, 60% 70%, 66% 100%, 37% 100%); }
+    .shatter-piece.p9 { clip-path: polygon(60% 70%, 100% 71%, 100% 100%, 66% 100%); }
+    .bike-progress-image.rusted .shatter-layer { opacity: 1; }
+    .bike-progress-image.rusted .shatter-piece { animation: shatterAway 2.1s cubic-bezier(.2,.7,.25,1) forwards; }
+    .bike-progress-image.rusted .shatter-piece.p2 { animation-name: shatterUp; animation-delay: .05s; }
+    .bike-progress-image.rusted .shatter-piece.p3 { animation-name: shatterRight; animation-delay: .1s; }
+    .bike-progress-image.rusted .shatter-piece.p4 { animation-name: shatterLeft; animation-delay: .12s; }
+    .bike-progress-image.rusted .shatter-piece.p5 { animation-name: shatterAway; animation-delay: .16s; }
+    .bike-progress-image.rusted .shatter-piece.p6 { animation-name: shatterRight; animation-delay: .2s; }
+    .bike-progress-image.rusted .shatter-piece.p7 { animation-name: shatterDownLeft; animation-delay: .24s; }
+    .bike-progress-image.rusted .shatter-piece.p8 { animation-name: shatterDown; animation-delay: .28s; }
+    .bike-progress-image.rusted .shatter-piece.p9 { animation-name: shatterDownRight; animation-delay: .32s; }
+    .dust-fragment { position: absolute; z-index: 9; left: var(--left); top: var(--top); width: var(--size); height: var(--size); border-radius: var(--radius); background: url('assets/rust-texture.jpg') center / cover, #6e321d; box-shadow: 0 1px 2px rgba(45,24,15,.35); opacity: 0; }
+    .bike-progress-image.rusted .dust-fragment { animation: dustFall var(--duration) cubic-bezier(.2,.72,.3,1) var(--delay) forwards; }
+    .bike-progress-image.rust-disappeared .dust-fragment { opacity: 0; visibility: hidden; }
+    .part-fragment { position: absolute; z-index: 10; background: url('assets/rust-texture.jpg') center / cover, #6e321d; border: 1px solid rgba(61,31,19,.4); box-shadow: 0 2px 4px rgba(45,24,15,.38); opacity: 0; mix-blend-mode: multiply; }
+    .bike-progress-image.rusted .part-fragment { animation: partFall var(--part-duration) cubic-bezier(.2,.72,.3,1) var(--part-delay) forwards; }
+    .bike-progress-image.rust-disappeared .part-fragment { opacity: 0; visibility: hidden; }
+    .dust-trail { position: absolute; z-index: 5; left: 58%; bottom: 8%; width: 38%; height: 32%; opacity: 0; pointer-events: none; }
+    .dust-puff { position: absolute; display: block; width: 28px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 55% 55%, rgba(157,143,118,.62), rgba(205,194,173,.2) 65%, transparent 72%); filter: blur(1px); transform: scale(.2); }
+    .dust-puff:nth-child(1) { left: 2%; bottom: 4%; width: 42px; height: 25px; }
+    .dust-puff:nth-child(2) { left: 23%; bottom: 18%; width: 30px; height: 21px; }
+    .dust-puff:nth-child(3) { left: 43%; bottom: 3%; width: 48px; height: 28px; }
+    .dust-puff:nth-child(4) { left: 67%; bottom: 22%; width: 24px; height: 17px; }
+    .bike-progress-image.complete .dust-trail { opacity: 1; }
+    .bike-progress-image.complete .dust-puff { animation: dustTrail 2.3s cubic-bezier(.22,.61,.36,1) both; }
+    .bike-progress-image.complete .dust-puff:nth-child(2) { animation-delay: .12s; }
+    .bike-progress-image.complete .dust-puff:nth-child(3) { animation-delay: .24s; }
+    .bike-progress-image.complete .dust-puff:nth-child(4) { animation-delay: .36s; }
+    .bike-part.wheels-left { clip-path: ellipse(11% 21% at 22% 72%); }
+    .bike-part.wheels-right { clip-path: ellipse(11% 21% at 78% 72%); }
+    .bike-part.frame { clip-path: polygon(32% 50%, 43% 44%, 57% 51%, 55% 65%, 48% 73%, 37% 69%); }
+    .bike-part.motor { clip-path: ellipse(8% 11% at 54% 70%); }
+    .bike-part.battery { clip-path: polygon(40% 50%, 50% 49%, 55% 68%, 47% 69%); }
+    .bike-part.suspension-front { clip-path: polygon(23% 31%, 31% 37%, 27% 70%, 23% 69%); }
+    .bike-part.suspension-rear { clip-path: polygon(58% 48%, 65% 50%, 62% 65%, 57% 63%); }
+    .bike-part.seat { clip-path: polygon(43% 36%, 72% 35%, 73% 42%, 48% 45%); }
+    .bike-part.controls { clip-path: polygon(20% 23%, 35% 22%, 37% 34%, 23% 37%); }
+    .bike-part.fender-front { clip-path: ellipse(14% 10% at 22% 57%); }
+    .bike-part.fender-rear { clip-path: ellipse(14% 10% at 78% 57%); }
+    .bike-part.active.wiggle { animation: pop .55s ease both; }
+    @keyframes pop { 0% { transform: scale(.8) rotate(-3deg); opacity: 0; } 75% { transform: scale(1.06); } 100% { transform: scale(1); } }
+    .assembly-bar { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
+    .bar-track { height: 10px; border-radius: 99px; background: #eeeee8; flex: 1; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #75baff, #2563eb, #4f46e5); width: 0; transition: width .6s ease; background-size: 180% 100%; animation: gradientShift 4s ease infinite; }
+    .assembly-bar span { font-size: .76rem; color: var(--muted); font-weight: 900; }
+    .side-stack { display: grid; gap: 16px; }
+    .progress-card, .add-card, .history-card { padding: 24px; }
+    .progress-ring { display: flex; align-items: center; gap: 17px; margin: 18px 0 20px; }
+    .ring { width: 104px; height: 104px; position: relative; flex: none; }
+    .ring svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+    .ring-track { fill: none; stroke: #ecece5; stroke-width: 11; }
+    .ring-value { fill: none; stroke: #2563eb; stroke-width: 11; stroke-linecap: round; stroke-dasharray: 289; stroke-dashoffset: 289; transition: stroke-dashoffset .7s ease; filter: drop-shadow(0 0 4px rgba(37,99,235,.35)); }
+    .ring-text { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.25rem; font-weight: 900; }
+    .progress-copy strong { display: block; font-size: 1.05rem; margin-bottom: 5px; }
+    .progress-copy span { color: var(--muted); font-size: .78rem; line-height: 1.4; }
+    .component-status { display: grid; gap: 9px; }
+    .status-row { display: flex; align-items: center; gap: 10px; font-size: .78rem; }
+    .status-image { display: flex; align-items: center; gap: 2px; flex: none; width: 38px; height: 30px; }
+    .status-image img { width: 18px; height: 28px; object-fit: contain; border-radius: 6px; background: #f4f7fc; }
+    .status-icon { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 9px; background: #f0efe8; color: var(--muted); font-size: .8rem; }
+    .status-row.done .status-icon { background: var(--mint); color: var(--mint-deep); }
+    .status-row.done { font-weight: 900; }
+    .status-row small { color: var(--muted); margin-left: auto; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .toggle { display: flex; gap: 6px; margin: 9px 0 2px; }
+    .toggle button { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 9px; background: #fffefa; color: var(--muted); font-size: .76rem; font-weight: 900; }
+    .toggle button.selected.in { color: var(--mint-deep); background: var(--mint); border-color: transparent; }
+    .toggle button.selected.out { color: #a63d2d; background: #ffd8d1; border-color: transparent; }
+    .add-card .button { margin-top: 11px; width: 100%; }
+    .history-card { margin-top: 16px; }
+    .history-list { display: grid; gap: 8px; margin-top: 16px; }
+    .history-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 13px; background: #faf9f3; border-radius: 13px; }
+    .history-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .history-icon { width: 31px; height: 31px; border-radius: 10px; display: grid; place-items: center; background: var(--mint); }
+    .history-item.out .history-icon { background: #ffd8d1; }
+    .history-name { font-weight: 900; font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-date { color: var(--muted); font-size: .68rem; margin-top: 2px; }
+    .history-amount { font-size: .82rem; font-weight: 900; white-space: nowrap; }
+    .history-item.out .history-amount { color: #b24a3a; }
+    .empty-history { text-align: center; color: var(--muted); background: #f4f7fc; border-radius: 13px; padding: 24px; font-size: .8rem; }
+    .toast { position: fixed; right: 24px; bottom: 24px; padding: 14px 18px; background: linear-gradient(135deg, #07101f, #1e40af); color: #fff; border-radius: 14px; box-shadow: var(--shadow); font-size: .8rem; font-weight: 900; transform: translateY(120px); transition: transform .3s ease; z-index: 10; }
+    .toast.show { transform: translateY(0); }
+    .confetti { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
+    .confetti-piece { position: absolute; top: -24px; width: 9px; height: 16px; border-radius: 2px; opacity: 0; animation: confettiFall var(--fall) cubic-bezier(.15,.7,.25,1) forwards; transform: translate3d(0, -10vh, 0) rotate(0deg); }
+    @keyframes confettiFall { 0% { opacity: 1; transform: translate3d(0, -10vh, 0) rotate(0deg); } 100% { opacity: 0; transform: translate3d(var(--drift), 112vh, 0) rotate(var(--spin)); } }
+    @media (prefers-reduced-motion: reduce) { .confetti-piece { animation-duration: .01s; } }
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 5; background: rgba(23,34,31,.35); backdrop-filter: blur(5px); padding: 18px; align-items: center; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal { max-width: 540px; width: 100%; max-height: 90vh; overflow: auto; background: var(--paper); border-radius: 25px; padding: 28px; box-shadow: 0 28px 80px rgba(0,0,0,.18); }
+    .rust-modal { max-width: 480px; border: 2px solid #c79a6c; }
+    .rust-icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 18px; border-radius: 16px; background: #ead9c5; color: #754422; font-size: 1.5rem; }
+    .rust-modal p { color: var(--muted); line-height: 1.55; margin-bottom: 0; }
+    #rustModal { align-items: flex-end; justify-content: flex-end; background: transparent; backdrop-filter: none; pointer-events: none; }
+    #rustModal .modal { pointer-events: auto; margin: 24px; }
+    .inactivity-warning { display: none; align-items: center; gap: 12px; margin: 0 0 16px; padding: 13px 16px; border: 1px solid #e5c37d; border-radius: 14px; background: #fff5d8; color: #6f4d13; font-size: .8rem; line-height: 1.4; }
+    .inactivity-warning.visible { display: flex; }
+    .warning-mark { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 9px; background: #f1c75b; color: #553a0d; font-weight: 900; }
+    .warning-modal { max-width: 480px; border: 2px solid #e5c37d; }
+    .warning-icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 18px; border-radius: 16px; background: #fff0bd; color: #805b16; font-size: 1.5rem; }
+    .warning-modal p { color: var(--muted); line-height: 1.55; margin-bottom: 0; }
+    .modal-top { display: flex; justify-content: space-between; gap: 12px; }
+    .close { background: #f0efe8; border: 0; border-radius: 10px; width: 34px; height: 34px; font-size: 1.2rem; color: var(--muted); }
+    .hidden { display: none !important; }
+    @keyframes bikeFloat { 0%, 100% { transform: translateY(0) rotate(-.4deg); } 50% { transform: translateY(-8px) rotate(.4deg); } }
+    @keyframes wheelieScene { 0% { transform: translate(0, 0) rotate(0deg) scale(1); } 50% { transform: translate(25px, 42px) rotate(50deg) scale(.86); } 100% { transform: translate(0, 0) rotate(0deg) scale(1); } }
+    @keyframes dustTrail { 0% { opacity: 0; transform: translate(-18px, 4px) scale(.2); } 28% { opacity: .9; } 68% { opacity: .55; } 100% { opacity: 0; transform: translate(30px, -18px) scale(1.25); } }
+    @keyframes rustFade { 0% { opacity: .96; transform: scale(1); } 38% { opacity: .82; transform: scale(.98); } 100% { opacity: 0; transform: scale(.88); } }
+    @keyframes shatterAway { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.9); } 14% { opacity: 1; } 100% { opacity: 0; transform: translate(-42px, 34px) rotate(-18deg) scale(.46); } }
+    @keyframes shatterUp { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.9); } 14% { opacity: 1; } 100% { opacity: 0; transform: translate(-18px, -70px) rotate(17deg) scale(.42); } }
+    @keyframes shatterRight { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.9); } 14% { opacity: 1; } 100% { opacity: 0; transform: translate(72px, -24px) rotate(24deg) scale(.5); } }
+    @keyframes shatterLeft { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.9); } 14% { opacity: 1; } 100% { opacity: 0; transform: translate(-78px, -18px) rotate(-27deg) scale(.4); } }
+    @keyframes shatterDownLeft { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.9); } 14% { opacity: 1; } 100% { opacity: 0; transform: translate(-50px, 70px) rotate(-21deg) scale(.44); } }
+    @keyframes shatterDown { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.9); } 14% { opacity: 1; } 100% { opacity: 0; transform: translate(12px, 84px) rotate(19deg) scale(.38); } }
+    @keyframes shatterDownRight { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.9); } 14% { opacity: 1; } 100% { opacity: 0; transform: translate(76px, 56px) rotate(28deg) scale(.46); } }
+    @keyframes shatterPhysics { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); } 12% { opacity: 1; transform: translate3d(0, -4px, 0) rotate(0deg) scale(.95); } 44% { opacity: .9; transform: translate3d(calc(var(--dx) * .42), calc(var(--dy) * .18), 0) rotate(calc(var(--rot) * .42)) scale(.72); } 100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)) scale(var(--scale)); } }
+    @keyframes dustFall { 0% { opacity: 0; transform: translate3d(0, -4px, 0) rotate(0deg) scale(.35); } 12% { opacity: .95; transform: translate3d(0, 0, 0) rotate(20deg) scale(1); } 48% { opacity: .9; transform: translate3d(calc(var(--dx) * .42), calc(var(--dy) * .35), 0) rotate(calc(var(--rot) * .4)) scale(.92); } 78% { opacity: .82; transform: translate3d(calc(var(--dx) * .82), calc(var(--dy) * .76), 0) rotate(calc(var(--rot) * .8)) scale(.68); } 100% { opacity: .78; transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)) scale(.4); } }
+    @keyframes partFall { 0% { opacity: 0; transform: translate3d(0, -5px, 0) rotate(0deg) scale(1); } 12% { opacity: .95; } 48% { opacity: .9; transform: translate3d(calc(var(--part-dx) * .42), calc(var(--part-dy) * .35), 0) rotate(calc(var(--part-rot) * .4)) scale(.9); } 78% { opacity: .84; transform: translate3d(calc(var(--part-dx) * .8), calc(var(--part-dy) * .76), 0) rotate(calc(var(--part-rot) * .8)) scale(.72); } 100% { opacity: .88; transform: translate3d(var(--part-dx), var(--part-dy), 0) rotate(var(--part-rot)) scale(.5); } }
+    @keyframes radar { 0%, 100% { transform: scale(.96); opacity: .7; } 50% { transform: scale(1.04); opacity: 1; } }
+    @keyframes gradientShift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    @media (max-width: 900px) { .setup-grid, .main-grid { grid-template-columns: 1fr; } .intro { min-height: 460px; } .stats { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 580px) { .shell { padding: 18px 15px 40px; } header { margin-bottom: 22px; } .header-pill { display: none; } .intro, .setup-card, .bike-card, .progress-card, .add-card, .history-card { padding: 22px; border-radius: 22px; } .intro { min-height: 500px; } h1 { font-size: 3rem; } .two-col, .component-grid, .form-row { grid-template-columns: 1fr; } .dash-top { align-items: start; flex-direction: column; } .dash-actions { width: 100%; } .dash-actions button { flex: 1; } .stats { gap: 8px; } .stat { padding: 14px; } .stat-value { font-size: 1.3rem; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="shell">
+      <header>
+        <div class="brand"><span class="brand-mark">RF</span> Ride Fund</div>
+        <div class="header-pill"><span class="dot"></span> saved on this device</div>
+      </header>
+
+      <section class="setup-grid" id="setupView">
+        <div class="card intro">
+          <div class="intro-copy">
+            <div class="eyebrow">E-bike savings plan</div>
+            <div class="sparkles">— 01 / PLAN</div>
+            <h1>Plan the ride<br /><em>you’re saving for.</em></h1>
+            <p class="lede">Set a target, choose the parts you want, and keep a simple record of money coming in and going out.</p>
+          </div>
+          <div class="mini-bike photo-card" aria-label="The dirt e-bike used for this savings plan">
+            <img src="assets/parts/original-bike.png" alt="Dirt e-bike with off-road tires and suspension" />
+            <div class="photo-caption">Reference bike · selected build</div>
+          </div>
+        </div>
+
+        <div class="card setup-card">
+          <div class="step"><div class="step-label"><span class="step-count">01</span> Set up your plan</div><span style="color:var(--muted);font-size:.74rem;font-weight:900;">required fields</span></div>
+          <h2>What are you saving for?</h2>
+          <p class="helper">Give the plan a name and enter the amount you want to reach.</p>
+          <label class="field-label" for="goalName">Plan name</label>
+          <input id="goalName" type="text" value="My e-bike" placeholder="e.g. Commuter e-bike" maxlength="40" />
+          <div class="two-col">
+            <div><label class="field-label" for="goalTarget">Savings target ($)</label><input id="goalTarget" type="number" min="1" step="1" value="5800" /></div>
+            <div><label class="field-label" for="goalDeadline">Target date</label><input id="goalDeadline" type="date" /></div>
+          </div>
+          <label class="field-label">Parts to include</label>
+          <p class="helper">Parts are shown as completed as your saved amount increases.</p>
+          <div class="component-grid" id="componentPicker"></div>
+          <button class="button button-primary" id="createGoal">Create plan <span>→</span></button>
+          <p class="helper" style="text-align:center;">You can edit these details later.</p>
+        </div>
+      </section>
+
+      <section class="dashboard" id="dashboardView">
+        <div class="dash-top">
+          <div><div class="eyebrow">Savings plan</div><h1 id="dashboardTitle">My e-bike</h1><p class="lede" id="dashboardSubtitle">Track your balance and selected components.</p></div>
+          <div class="dash-actions"><button class="button button-secondary" id="editGoal">Edit plan</button><button class="button button-coral" id="resetGoal">Clear plan</button></div>
+        </div>
+        <div class="inactivity-warning" id="inactivityWarning"><span class="warning-mark">!</span><span><strong>Your bike will start rusting in one week.</strong><br />Add money to this plan to keep it active.</span></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-label">Saved so far</div><div class="stat-value" id="savedStat">$0</div><div class="stat-note" id="savedNote">Let’s get rolling</div></div>
+          <div class="stat"><div class="stat-label">Still needed</div><div class="stat-value" id="neededStat">$5,800.00</div><div class="stat-note">remaining to target</div></div>
+          <div class="stat"><div class="stat-label">Build progress</div><div class="stat-value" id="progressStat">0%</div><div class="stat-note" id="progressNote">the frame is waiting</div></div>
+          <div class="stat"><div class="stat-label">Target date</div><div class="stat-value" id="dateStat">—</div><div class="stat-note" id="dateNote">you’ve got this</div></div>
+        </div>
+        <div class="main-grid">
+          <div class="card bike-card">
+            <div class="card-heading"><div><h2 id="bikeHeading">Component status</h2><p id="bikeMessage">Parts appear here as your balance increases.</p></div><div class="badge" id="stageBadge">Not started</div></div>
+            <div class="bike-stage">
+              <div class="bike-progress-image" id="bikeProgressImage" role="img" aria-label="The selected dirt e-bike revealed component by component as savings increase">
+                <div class="wheelie-scene">
+                <img class="bike-base" src="assets/parts/original-bike.png" alt="" aria-hidden="true" />
+                <span class="bike-part wheels-left" data-part="wheels"><img src="assets/bike-reference.webp" alt="" aria-hidden="true" /></span>
+                <span class="bike-part wheels-right" data-part="wheels"><img src="assets/bike-reference.webp" alt="" aria-hidden="true" /></span>
+                <span class="bike-part frame" data-part="frame"><img src="assets/bike-reference.webp" alt="" aria-hidden="true" /></span>
+                <span class="bike-part motor" data-part="motor"><img src="assets/bike-reference.webp" alt="" aria-hidden="true" /></span>
+                <span class="bike-part battery" data-part="battery"><img src="assets/bike-reference.webp" alt="" aria-hidden="true" /></span>
+                <span class="bike-part suspension-front" data-part="suspension"><img src="assets/bike-reference.webp" alt="" aria-hidden="true" /></span>
+                <span class="bike-part suspension-rear" data-part="suspension"><img src="assets/bike-reference.webp" alt="" aria-hidden="true" /></span>
+                <span class="bike-part seat" data-part="seat"><img src="assets/bike-reference.webp" alt="" aria-hidden="true" /></span>
+                <span class="bike-part controls" data-part="controls"><img src="assets/bike-reference.webp" alt="" aria-hidden="true" /></span>
+                <span class="bike-part fender-front" data-part="fenders"><img src="assets/bike-reference.webp" alt="" aria-hidden="true" /></span>
+                <span class="bike-part fender-rear" data-part="fenders"><img src="assets/bike-reference.webp" alt="" aria-hidden="true" /></span>
+                <span class="dust-trail" aria-hidden="true"><i class="dust-puff"></i><i class="dust-puff"></i><i class="dust-puff"></i><i class="dust-puff"></i></span>
+                </div>
+                <div class="component-overlays" aria-hidden="true">
+                  <img class="component-part-overlay" data-part="wheels" src="assets/parts/wheel-front.png" alt="" />
+                  <img class="component-part-overlay" data-part="wheels" src="assets/parts/wheel-rear.png" alt="" />
+                  <img class="component-part-overlay" data-part="frame" src="assets/parts/frame.png" alt="" />
+                  <img class="component-part-overlay" data-part="motor" src="assets/parts/other.png" alt="" />
+                  <img class="component-part-overlay" data-part="battery" src="assets/parts/battery.png" alt="" />
+                  <img class="component-part-overlay" data-part="suspension" src="assets/parts/other.png" alt="" />
+                  <img class="component-part-overlay" data-part="seat" src="assets/parts/seat.png" alt="" />
+                  <img class="component-part-overlay" data-part="controls" src="assets/parts/controls-light.png" alt="" />
+                  <img class="component-part-overlay" data-part="fenders" src="assets/parts/mudguards.png" alt="" />
+                </div>
+                <div class="rust-texture" aria-hidden="true"></div>
+                <div class="shatter-layer" aria-hidden="true">
+                  <span class="shatter-piece p1"><img src="assets/bike-reference.webp" alt="" /></span>
+                  <span class="shatter-piece p2"><img src="assets/bike-reference.webp" alt="" /></span>
+                  <span class="shatter-piece p3"><img src="assets/bike-reference.webp" alt="" /></span>
+                  <span class="shatter-piece p4"><img src="assets/bike-reference.webp" alt="" /></span>
+                  <span class="shatter-piece p5"><img src="assets/bike-reference.webp" alt="" /></span>
+                  <span class="shatter-piece p6"><img src="assets/bike-reference.webp" alt="" /></span>
+                  <span class="shatter-piece p7"><img src="assets/bike-reference.webp" alt="" /></span>
+                  <span class="shatter-piece p8"><img src="assets/bike-reference.webp" alt="" /></span>
+                  <span class="shatter-piece p9"><img src="assets/bike-reference.webp" alt="" /></span>
+                </div>
+                <img class="blank-bike-image" src="assets/blank-white.svg" alt="" aria-hidden="true" />
+              </div>
+            </div>
+            <div class="assembly-bar"><div class="bar-track"><div class="bar-fill" id="barFill"></div></div><span id="assemblyLabel">0 of 8 parts</span></div>
+          </div>
+          <div class="side-stack">
+            <div class="card progress-card"><div class="card-heading"><div><h2>Progress</h2><p>Based on your current balance.</p></div></div><div class="progress-ring"><div class="ring"><svg viewBox="0 0 104 104"><circle class="ring-track" cx="52" cy="52" r="46"/><circle class="ring-value" id="ringValue" cx="52" cy="52" r="46"/></svg><div class="ring-text" id="ringText">0%</div></div><div class="progress-copy"><strong id="progressHeadline">No transactions yet</strong><span id="progressDescription">Add money in or money out to update your plan.</span></div></div><div class="component-status" id="componentStatus"></div></div>
+            <div class="card add-card"><div class="card-heading"><div><h2>Add a transaction</h2><p>Record money in or money out.</p></div><span style="font-size:1.3rem;">＋</span></div><div class="toggle"><button id="incomeButton" class="selected in" type="button">Money in</button><button id="expenseButton" type="button">Money out</button></div><div class="form-row"><div><label class="field-label" for="transactionName">Description</label><input id="transactionName" placeholder="e.g. Chores" maxlength="30" /></div><div><label class="field-label" for="transactionAmount">Amount ($)</label><input id="transactionAmount" type="text" inputmode="decimal" placeholder="10" /></div></div><button class="button button-primary" id="addTransaction">Add transaction <span>＋</span></button></div>
+          </div>
+        </div>
+        <div class="card history-card"><div class="card-heading"><div><h2>Transactions</h2><p>Entries recorded for this plan.</p></div><span class="badge" id="transactionCount">0 entries</span></div><div class="history-list" id="historyList"></div></div>
+      </section>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <div class="modal-backdrop" id="editModal"><div class="modal"><div class="modal-top"><div><div class="eyebrow">Tune your plan</div><h2>Edit your build</h2></div><button class="close" id="closeModal" aria-label="Close">×</button></div><label class="field-label" for="editName">Goal name</label><input id="editName" /><div class="two-col"><div><label class="field-label" for="editTarget">Target amount ($)</label><input id="editTarget" type="number" min="1" step="1" /></div><div><label class="field-label" for="editDeadline">Target date</label><input id="editDeadline" type="date" /></div></div><button class="button button-primary" id="saveEdit">Save changes</button></div></div>
+    <div class="modal-backdrop" id="warningModal"><div class="modal warning-modal"><div class="warning-icon">!</div><div class="modal-top"><div><div class="eyebrow" style="color:#805b16;">Savings reminder</div><h2>Your bike needs attention</h2></div><button class="close" id="closeWarningModal" aria-label="Close">×</button></div><p>Your bike will start rusting in one week if you don't add money to the plan.</p><button class="button button-primary" id="ackWarningModal">Close</button></div></div>
+    <div class="modal-backdrop" id="rustModal"><div class="modal rust-modal"><div class="rust-icon">⚠</div><div class="modal-top"><div><div class="eyebrow" style="color:#754422;">Maintenance notice</div><h2>Your bike fell apart</h2></div><button class="close" id="closeRustModal" aria-label="Close">×</button></div><p>You haven't added money for a long time. The bike has started rusting and fallen apart. Clear the plan to start again.</p><button class="button button-primary" id="ackRustModal">Close</button></div></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'ride-and-save-v1';
+    const components = [
+      { id: 'wheels', name: 'Off-road wheels', price: 240, icon: '◉', images: ['parts/wheel-front.png', 'parts/wheel-rear.png'] },
+      { id: 'frame', name: 'Aluminum frame', price: 420, icon: '▱', image: 'parts/frame.png' },
+      { id: 'motor', name: 'Mid-drive motor', price: 680, icon: '✺', image: 'parts/other.png' },
+      { id: 'battery', name: 'Battery pack', price: 520, icon: 'ϟ', image: 'parts/battery.png' },
+      { id: 'suspension', name: 'Full suspension', price: 360, icon: '↕', image: 'parts/other.png' },
+      { id: 'seat', name: 'Rider seat', price: 95, icon: '—', image: 'parts/seat.png' },
+      { id: 'controls', name: 'Controls and light', price: 140, icon: '⌁', image: 'parts/controls-light.png' },
+      { id: 'fenders', name: 'Mudguards', price: 75, icon: '⌒', image: 'parts/mudguards.png' }
+    ];
+    let state = loadState();
+    let transactionType = 'in';
+    let previousProgress = null;
+    const INACTIVITY_LIMIT_DAYS = 21;
+    const $ = id => document.getElementById(id);
+    const money = n => '$' + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function localDate(date) { return new Date(date + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); }
+    function loadState() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { return null; } }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function defaultDeadline() { const d = new Date(); d.setDate(d.getDate() + 90); return d.toISOString().slice(0, 10); }
+    function todayString() { return new Date().toISOString().slice(0, 10); }
+    function isPastDeadline(value) { return value && value < todayString(); }
+    function showToast(message) { const t = $('toast'); t.textContent = message; t.classList.add('show'); clearTimeout(window.toastTimer); window.toastTimer = setTimeout(() => t.classList.remove('show'), 2800); }
+    function celebrate() { const layer = $('confetti'); const colors = ['#2563eb', '#4f46e5', '#79b6ff', '#ff6b75', '#a6d9ff', '#07101f']; layer.innerHTML = ''; for (let i = 0; i < 110; i += 1) { const piece = document.createElement('span'); piece.className = 'confetti-piece'; piece.style.left = `${Math.random() * 100}%`; piece.style.background = colors[i % colors.length]; piece.style.setProperty('--fall', `${2.4 + Math.random() * 2.2}s`); piece.style.setProperty('--drift', `${-18 + Math.random() * 36}vw`); piece.style.setProperty('--spin', `${360 + Math.random() * 900}deg`); piece.style.animationDelay = `${Math.random() * .45}s`; if (i % 4 === 0) { piece.style.borderRadius = '50%'; piece.style.width = '11px'; piece.style.height = '11px'; } layer.appendChild(piece); } window.setTimeout(() => { layer.innerHTML = ''; }, 5200); }
+    function componentImageMarkup(component, className = 'component-images') { const images = component.images || [component.image]; return `<span class="${className}">${images.map(src => `<img src="assets/${src}" alt="" aria-hidden="true" />`).join('')}</span>`; }
+    function renderPicker() {
+      $('componentPicker').innerHTML = components.map(c => `<label class="component"><input type="checkbox" value="${c.id}" checked/>${componentImageMarkup(c)}<span class="component-copy"><span class="component-name">${c.icon} ${c.name}</span><span class="component-price">${money(c.price)}</span></span></label>`).join('');
+      $('goalTarget').value = 5800; $('goalDeadline').value = defaultDeadline(); $('goalDeadline').min = todayString();
+      document.querySelectorAll('#componentPicker input').forEach(input => input.addEventListener('change', updatePickerTarget));
+      updatePickerTarget();
+    }
+    function updatePickerTarget() { /* The savings target is set by the user and is not derived from component selection. */ }
+    function createGoal() {
+      const selected = [...document.querySelectorAll('#componentPicker input:checked')].map(input => input.value);
+      const name = $('goalName').value.trim() || 'My e-bike';
+      const target = Math.max(1, Number($('goalTarget').value) || 1);
+      if (!selected.length) { showToast('Select at least one component'); return; }
+      if (isPastDeadline($('goalDeadline').value)) { showToast('Choose today or a future date'); return; }
+      state = { name, target, deadline: $('goalDeadline').value || defaultDeadline(), parts: selected, transactions: [], createdAt: new Date().toISOString(), lastIncomeAt: null, rusted: false, rustNoticeShown: false, rustWarningShown: false };
+      saveState(); render(); showToast('Plan created');
+    }
+    function roundCents(value) { return Math.round((value + Number.EPSILON) * 100) / 100; }
+    function getTotals() { const incoming = roundCents(state.transactions.filter(t => t.type === 'in').reduce((a, t) => a + t.amount, 0)); const outgoing = roundCents(state.transactions.filter(t => t.type === 'out').reduce((a, t) => a + t.amount, 0)); return { incoming, outgoing, saved: roundCents(Math.max(0, incoming - outgoing)) }; }
+    function getLastIncomeDate() { if (state.lastIncomeAt) return state.lastIncomeAt; const incomes = state.transactions.filter(t => t.type === 'in').sort((a, b) => new Date(b.date) - new Date(a.date)); return incomes[0]?.date || state.createdAt || null; }
+    function getRustStatus() { const lastIncome = getLastIncomeDate(); const inactiveDays = lastIncome ? Math.max(0, Math.floor((Date.now() - new Date(lastIncome).getTime()) / 86400000)) : 0; const rusted = Boolean(state.rusted || inactiveDays >= INACTIVITY_LIMIT_DAYS); if (rusted && !state.rusted) { state.rusted = true; saveState(); } return { rusted, inactiveDays }; }
+    function openWarningModal() { $('warningModal').classList.add('open'); }
+    function openRustModal() { $('rustModal').classList.add('open'); }
+    function isRustCheatCode() { const description = $('transactionName').value.trim(); const amount = $('transactionAmount').value.trim(); const validDescription = /^(?:rusty|rusty\s+on|rusty\s*:\s*on)$/i.test(description); const validAmount = /^(?:bike|bike\s+on|bike\s*:\s*on)$/i.test(amount); return validDescription && validAmount; }
+    function enableRustMode() { if (!state || !isRustCheatCode()) return false; state.rusted = true; state.rustNoticeShown = false; $('bikeProgressImage').classList.remove('rusted', 'rust-disappeared'); saveState(); $('transactionName').value = ''; $('transactionAmount').value = ''; render(); showToast('Rust mode enabled'); return true; }
+    function prepareShatter() { const layer = document.querySelector('.shatter-layer'); layer.innerHTML = ''; const zones = [{ x: 22, y: 70, w: 18, h: 22 }, { x: 78, y: 70, w: 18, h: 22 }, { x: 43, y: 53, w: 25, h: 23 }, { x: 53, y: 67, w: 14, h: 16 }, { x: 57, y: 47, w: 22, h: 14 }, { x: 55, y: 36, w: 28, h: 11 }, { x: 28, y: 33, w: 18, h: 19 }, { x: 43, y: 43, w: 22, h: 18 }]; for (let i = 0; i < 400; i += 1) { const zone = zones[i % zones.length]; const particle = document.createElement('span'); const size = Math.random() < .84 ? 1.5 + Math.random() * 6 : 7 + Math.random() * 10; const top = zone.y + (Math.random() - .5) * zone.h; const floorDy = Math.max(38, 270 - (top / 100) * 280 - size); particle.className = 'dust-fragment'; particle.style.setProperty('--left', `${zone.x + (Math.random() - .5) * zone.w}%`); particle.style.setProperty('--top', `${top}%`); particle.style.setProperty('--size', `${size}px`); particle.style.setProperty('--radius', `${25 + Math.random() * 55}%`); particle.style.setProperty('--dx', `${-190 + Math.random() * 380}px`); particle.style.setProperty('--dy', `${floorDy}px`); particle.style.setProperty('--rot', `${-480 + Math.random() * 960}deg`); particle.style.setProperty('--duration', `${1.35 + Math.random() * .45}s`); particle.style.setProperty('--delay', `${Math.random() * .2}s`); layer.appendChild(particle); } const shapes = [{ left: 12, top: 57, width: 18, height: 21, clip: 'circle(48% at 50% 50%)' }, { left: 70, top: 57, width: 18, height: 21, clip: 'circle(48% at 50% 50%)' }, { left: 34, top: 43, width: 27, height: 25, clip: 'polygon(8% 18%, 46% 0, 100% 30%, 78% 88%, 25% 100%, 0 58%)' }, { left: 46, top: 61, width: 15, height: 16, clip: 'ellipse(48% 46% at 50% 50%)' }, { left: 42, top: 36, width: 31, height: 11, clip: 'polygon(0 35%, 25% 0, 100% 15%, 86% 100%, 18% 82%)' }, { left: 20, top: 23, width: 18, height: 19, clip: 'polygon(18% 0, 100% 24%, 68% 100%, 0 78%)' }, { left: 53, top: 45, width: 13, height: 20, clip: 'polygon(25% 0, 100% 18%, 75% 100%, 0 80%)' }, { left: 58, top: 31, width: 16, height: 8, clip: 'polygon(0 25%, 100% 0, 92% 100%, 12% 80%)' }]; shapes.forEach(shape => { const piece = document.createElement('span'); piece.className = 'part-fragment'; piece.style.left = `${shape.left}%`; piece.style.top = `${shape.top}%`; piece.style.width = `${shape.width}%`; piece.style.height = `${shape.height}%`; piece.style.clipPath = shape.clip; const partFloorDy = Math.max(42, 270 - ((shape.top + shape.height) / 100) * 280); piece.style.setProperty('--part-dx', `${-140 + Math.random() * 280}px`); piece.style.setProperty('--part-dy', `${partFloorDy}px`); piece.style.setProperty('--part-rot', `${-260 + Math.random() * 520}deg`); piece.style.setProperty('--part-duration', `${1.45 + Math.random() * .35}s`); piece.style.setProperty('--part-delay', `${Math.random() * .16}s`); layer.appendChild(piece); }); }
+    function render() {
+      if (!state) { $('setupView').style.display = 'grid'; $('dashboardView').classList.remove('visible'); return; }
+      $('setupView').style.display = 'none'; $('dashboardView').classList.add('visible');
+      const rustStatus = getRustStatus(); const rusted = rustStatus.rusted; const warning = !rusted && rustStatus.inactiveDays >= 14;
+      $('inactivityWarning').classList.toggle('visible', warning);
+      const { saved } = getTotals(); const progress = Math.min(100, Math.round(saved / state.target * 100)); const selectedParts = state.parts.map(id => components.find(c => c.id === id)).filter(Boolean); const partProgress = Math.min(selectedParts.length, Math.floor(progress / 100 * selectedParts.length + (progress === 100 ? 1 : 0)));
+      const bikeProgressValue = progress / 100; $('bikeProgressImage').style.setProperty('--bike-progress', bikeProgressValue); $('bikeProgressImage').style.setProperty('--bike-gray', 1 - bikeProgressValue); $('bikeProgressImage').style.setProperty('--bike-saturation', .28 + bikeProgressValue * 1.05); $('bikeProgressImage').style.setProperty('--bike-opacity', .42 + bikeProgressValue * .58);
+      if (previousProgress !== null && previousProgress < 100 && progress >= 100) { celebrate(); }
+      previousProgress = progress;
+      $('dashboardTitle').textContent = state.name; $('dashboardSubtitle').textContent = rusted ? 'No money has been added for 3 weeks.' : warning ? 'Add money this week to keep the bike active.' : progress >= 100 ? 'Target reached.' : `Target: ${money(state.target)}${state.deadline ? ` · ${localDate(state.deadline)}` : ''}`;
+      $('savedStat').textContent = money(saved); $('neededStat').textContent = money(Math.max(0, state.target - saved)); $('progressStat').textContent = progress + '%'; $('progressNote').textContent = rusted ? 'bike inactive' : progress >= 100 ? 'target reached' : progress === 0 ? 'no balance recorded' : `${partProgress} of ${selectedParts.length} components`;
+      $('dateStat').textContent = state.deadline ? new Date(state.deadline + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '—';
+      const days = state.deadline ? Math.ceil((new Date(state.deadline + 'T12:00:00') - new Date()) / 86400000) : 0; $('dateNote').textContent = days >= 0 ? `${days} days remaining` : 'past deadline'; $('savedNote').textContent = saved ? `${money(state.target - saved > 0 ? state.target - saved : 0)} remaining` : 'no balance recorded';
+      $('barFill').style.width = progress + '%'; $('assemblyLabel').textContent = `${partProgress} of ${selectedParts.length} parts`;
+      $('ringValue').style.strokeDashoffset = 289 - (289 * progress / 100); $('ringText').textContent = progress + '%'; $('progressHeadline').textContent = rusted ? 'Bike fell apart' : progress >= 100 ? 'Build complete!' : progress > 60 ? 'Looking sharp' : progress > 20 ? 'Picking up speed' : 'Ready when you are'; $('progressDescription').textContent = rusted ? 'Clear this plan to start a new build.' : progress >= 100 ? 'You built the whole thing. Time to ride!' : `${Math.max(0, selectedParts.length - partProgress)} more ${selectedParts.length - partProgress === 1 ? 'part' : 'parts'} will appear as you save.`;
+      $('bikeHeading').textContent = rusted ? 'Your bike has fallen apart' : progress >= 100 ? 'All components complete' : progress > 0 ? 'Components in progress' : 'No components complete'; $('bikeMessage').textContent = rusted ? 'No money has been added for 21 days.' : progress >= 100 ? 'Your balance has reached the target.' : 'Components are shown in order of the selected plan.'; $('stageBadge').textContent = rusted ? 'Rusted' : progress >= 100 ? 'Complete' : progress > 0 ? 'In progress' : 'Not started';
+      const wasRusted = $('bikeProgressImage').classList.contains('rusted');
+      $('bikeProgressImage').classList.toggle('complete', progress >= 100);
+      $('bikeProgressImage').classList.toggle('rusted', rusted);
+      if (rusted && !wasRusted) { $('bikeProgressImage').classList.remove('rust-disappeared'); prepareShatter(); window.setTimeout(() => { const image = $('bikeProgressImage'); if (image && image.classList.contains('rusted')) image.classList.add('rust-disappeared'); }, 2000); } else if (!rusted) { $('bikeProgressImage').classList.remove('rust-disappeared'); }
+      document.querySelectorAll('.bike-part').forEach(group => { const part = group.dataset.part; group.classList.toggle('active', state.parts.includes(part) && ((selectedParts.findIndex(c => c.id === part) < partProgress) || progress >= 100)); });
+      document.querySelectorAll('.component-part-overlay').forEach(image => { const part = image.dataset.part; const index = selectedParts.findIndex(c => c.id === part); image.classList.toggle('unlocked', !rusted && state.parts.includes(part) && (index < partProgress || progress >= 100)); });
+      $('componentStatus').innerHTML = selectedParts.map((c, index) => { const done = index < partProgress || progress >= 100; return `<div class="status-row ${done ? 'done' : ''}">${componentImageMarkup(c, 'status-image')}<span class="status-icon">${done ? '✓' : c.icon}</span><span>${c.name}</span><small>${rusted && done ? 'rusted' : done ? 'unlocked' : 'locked'}</small></div>`; }).join('');
+      $('transactionCount').textContent = `${state.transactions.length} ${state.transactions.length === 1 ? 'entry' : 'entries'}`; renderHistory();
+      if (warning && !state.rustWarningShown) { state.rustWarningShown = true; saveState(); window.setTimeout(openWarningModal, 80); }
+      if (rusted && !state.rustNoticeShown) { state.rustNoticeShown = true; saveState(); window.setTimeout(openRustModal, 80); }
+    }
+    function renderHistory() { const list = $('historyList'); if (!state.transactions.length) { list.innerHTML = '<div class="empty-history">No transactions recorded.</div>'; return; } list.innerHTML = [...state.transactions].reverse().map(t => `<div class="history-item ${t.type === 'out' ? 'out' : ''}"><div class="history-main"><div class="history-icon">${t.type === 'in' ? '＋' : '−'}</div><div><div class="history-name">${escapeHtml(t.name)}</div><div class="history-date">${new Date(t.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</div></div></div><div class="history-amount">${t.type === 'in' ? '+' : '−'}${money(t.amount)}</div></div>`).join(''); }
+    function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+    function addTransaction() { if (enableRustMode()) return; const name = $('transactionName').value.trim(); const rawAmount = $('transactionAmount').value.trim(); const amount = Number(rawAmount); if (!name || !rawAmount || !Number.isFinite(amount) || amount <= 0) { showToast('Enter a description and amount'); return; } const date = new Date().toISOString(); state.transactions.push({ id: Date.now(), name, amount: roundCents(amount), type: transactionType, date }); if (transactionType === 'in') state.lastIncomeAt = date; saveState(); $('transactionName').value = ''; $('transactionAmount').value = ''; render(); showToast('Transaction added'); }
+    function openEdit() { $('editName').value = state.name; $('editTarget').value = state.target; $('editDeadline').value = state.deadline; $('editDeadline').min = todayString(); $('editModal').classList.add('open'); }
+    function saveEdit() { if (isPastDeadline($('editDeadline').value)) { showToast('Choose today or a future date'); return; } state.name = $('editName').value.trim() || state.name; state.target = Math.max(1, Number($('editTarget').value) || state.target); state.deadline = $('editDeadline').value || state.deadline; saveState(); $('editModal').classList.remove('open'); render(); showToast('Plan updated'); }
+    $('createGoal').addEventListener('click', createGoal); $('addTransaction').addEventListener('click', addTransaction); $('transactionName').addEventListener('input', enableRustMode); $('transactionAmount').addEventListener('input', enableRustMode); $('transactionAmount').addEventListener('keydown', e => { if (e.key === 'Enter') addTransaction(); });
+    $('incomeButton').addEventListener('click', () => { transactionType = 'in'; $('incomeButton').className = 'selected in'; $('expenseButton').className = ''; }); $('expenseButton').addEventListener('click', () => { transactionType = 'out'; $('expenseButton').className = 'selected out'; $('incomeButton').className = ''; }); $('editGoal').addEventListener('click', openEdit); $('closeModal').addEventListener('click', () => $('editModal').classList.remove('open')); $('editModal').addEventListener('click', e => { if (e.target.id === 'editModal') e.currentTarget.classList.remove('open'); }); $('saveEdit').addEventListener('click', saveEdit); $('closeWarningModal').addEventListener('click', () => $('warningModal').classList.remove('open')); $('ackWarningModal').addEventListener('click', () => $('warningModal').classList.remove('open')); $('warningModal').addEventListener('click', e => { if (e.target.id === 'warningModal') e.currentTarget.classList.remove('open'); }); $('closeRustModal').addEventListener('click', () => $('rustModal').classList.remove('open')); $('ackRustModal').addEventListener('click', () => $('rustModal').classList.remove('open')); $('rustModal').addEventListener('click', e => { if (e.target.id === 'rustModal') e.currentTarget.classList.remove('open'); });
+    $('resetGoal').addEventListener('click', () => { if (confirm('Clear this plan and its transactions?')) { localStorage.removeItem(STORAGE_KEY); state = null; render(); renderPicker(); showToast('Plan cleared'); } });
+    renderPicker(); render();
+  </script>
+</body>
+</html>
